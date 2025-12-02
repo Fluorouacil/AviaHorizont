@@ -1,5 +1,6 @@
 #include "uart.h"
 
+// Нашел где-то на гитхабе (Что здесь происходит????)
 void uart_init_send(void) {
   UBRR0H = 0;
   UBRR0L = 16;
@@ -32,9 +33,9 @@ void uart_send_float(float f) {
 }
 
 void send_attitude_packet(float roll, float pitch, uint8_t mode) {
-  uart_putc(0xFE); // STX
+  uart_putc(0xFE);
   uart_send_float(roll);
   uart_send_float(pitch);
   uart_putc(mode);
-  uart_putc(0xFF); // ETX
+  uart_putc(0xFF);
 }

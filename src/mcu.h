@@ -259,7 +259,6 @@ void draw_pitch_ui_full(const Screen *scr, float pitch_rad) {
     }
   }
 
-  // Выделение 0°
   int y0 = centerY;
   if (y0 >= 0 && y0 < scr->height) {
     scr->draw_hline(scr->width / 2 - long_len, y0, long_len * 2, &WHITE);

@@ -9,22 +9,20 @@
 typedef struct {
   float roll;
   float pitch;
-  uint8_t mode; // 0 = мы рисуем pitch, 1 = мы рисуем roll
+  uint8_t mode; // 0 - мы рисуем pitch, 1 - мы рисуем roll
 } AttitudePacket;
 
 // Глобальные для приёма
 volatile bool packet_ready = false;
 volatile AttitudePacket received = {0};
 
-static uint8_t buf[11]; // WARN
+static uint8_t buf[11];
 static uint8_t idx = 0;
 
-// Флаги для первого рисования
 ISR(USART_RX_vect) {
   uint8_t c = UDR0;
 
   if (idx == 0 && c != 0xFE) {
-    // sync lost — сброс
     idx = 0;
     return;
   }
@@ -57,7 +55,7 @@ ISR(USART_RX_vect) {
     }
     idx = 0;
   } else if (idx > 11) {
-    idx = 0; // защита от переполнения
+    idx = 0; // защита от переполнения (если не сделать то буффер периодически сходит с ума и выдает непонятные значения)
   }
 }
 
@@ -87,10 +85,8 @@ int main(void) {
       }
 
       if (pkt.mode == 0) {
-        // Мы — pitch-экран
         draw_pitch_mode(screen, pkt.pitch);
       } else {
-        // Мы — roll-экран
         draw_roll_mode(screen, pkt.roll);
       }
     }

@@ -2,12 +2,10 @@
 #include "screen.h"
 #include "../ST7735S/ST7735S.h"
 
-// Конвертер цвета → RGB565 (предполагаем, что ваша ST7789.h использует RGB565)
 static inline uint16_t rgb565(const Color* c) {
     return ((c->red & 0xF8) << 8) | ((c->green & 0xFC) << 3) | (c->blue >> 3);
 }
 
-// Реализации
 static void fill_rect_impl(uint16_t x, uint16_t y, uint16_t w, uint16_t h, const Color* color) {
     st7735s_fill_rect(x, y, w, h, rgb565(color));
 }
@@ -32,7 +30,7 @@ static void clear_impl(const Color* color) {
     st7735s_fill_screen(rgb565(color));
 }
 
-// Глобальный объект экрана (готов к использованию)
+// Глобальный объект экрана
 const Screen ST7735S_SCREEN = {
     .width = DISPLAY_WIDTH,
     .height = DISPLAY_HEIGHT,

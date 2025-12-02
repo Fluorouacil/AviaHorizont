@@ -3,8 +3,7 @@
 
 #include <stdint.h>
 
-// Адрес по умолчанию: AD0 = GND → 0x68 → сдвинутый = 0xD0
-// Если AD0 = VCC → 0x69 → 0xD2
+// Если AD0 = VCC то 0xD2 если GND то 0xD0
 #define MPU6050_ADDR 0xD0
 
 #define MPU6050_REG_PWR_MGMT_1 0x6B

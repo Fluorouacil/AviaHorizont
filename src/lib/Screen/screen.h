@@ -36,12 +36,4 @@ static inline Color make_color(uint8_t r, uint8_t g, uint8_t b) {
     return c;
 }
 
-// Макрос для безопасного вызова функций из PROGMEM
-#define SCREEN_CALL(screen, func, ...) \
-    ({ \
-        typeof(screen) _s = (screen); \
-        void (*_f)(void) = (void(*)(void))pgm_read_ptr(&(_s)->func); \
-        ((typeof(&(_s)->func))_f)(__VA_ARGS__); \
-    })
-
 #endif // SCREEN_H

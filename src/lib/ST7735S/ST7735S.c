@@ -50,7 +50,7 @@ void _st7735s_set_address_window(uint16_t x0, uint16_t y0, uint16_t x1,
   _st7735s_write_data(y1 >> 8);
   _st7735s_write_data(y1 & 0xFF);
 
-  // Команда записи в память (RAMWR)
+  // Команда записи в память
   _st7735s_write_command(0x2C);
 }
 
@@ -64,7 +64,7 @@ void st7735s_init(void) {
   // Инициализация SPI
   _spi_init();
 
-  // Процедура сброса дисплея
+  // Сброс дисплея
   RESET_HIGH();
   _delay_ms(10);
   RESET_LOW();
@@ -80,13 +80,11 @@ void st7735s_init(void) {
   _delay_ms(255);
 
   _st7735s_write_command(0x3A); // COLMOD: установка формата цвета
-  _st7735s_write_data(0x05);    // 16 бит на пиксель (RGB565)
+  _st7735s_write_data(0x05);    // 16 бит на пиксель
 
-  // ВАЖНО: Установка горизонтальной ориентации
   _st7735s_write_command(0x36);          // MADCTL: управление ориентацией
   _st7735s_write_data(MADCTL_LANDSCAPE); // Горизонтальная ориентация
 
-  // Дополнительные настройки для лучшего отображения
   _st7735s_write_command(0xB2); // PORCTRL: настройка porch
   _st7735s_write_data(0x0C);
   _st7735s_write_data(0x0C);
@@ -120,7 +118,6 @@ void st7735s_init(void) {
   _st7735s_write_data(0xA4);
   _st7735s_write_data(0xA1);
 
-  // Включение нормального режима и дисплея
   _st7735s_write_command(0x13); // NORON: нормальный режим
   _delay_ms(10);
 
@@ -132,7 +129,6 @@ void st7735s_fill_screen(uint16_t color) {
   // Установка окна на весь экран
   _st7735s_set_address_window(0, 0, DISPLAY_WIDTH - 1, DISPLAY_HEIGHT - 1);
 
-  // Быстрая заливка через непрерывную передачу
   DC_HIGH();
   CS_LOW();
 
@@ -216,7 +212,7 @@ void st7735s_draw_line(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1,
     return;
   }
 
-  // Алгоритм Брезенхэма для произвольных линий
+  // Алгоритм Брезенхэма для рисования линий ступенчатого вида
   int16_t dx = (x1 > x0) ? (x1 - x0) : (x0 - x1);
   int16_t dy = (y1 > y0) ? (y1 - y0) : (y0 - y1);
   int16_t sx = (x0 < x1) ? 1 : -1;
@@ -333,12 +329,11 @@ void st7735s_draw_angle(int16_t x, int16_t y, int16_t deg, uint16_t color, uint8
         buf[len++] = '+';
     }
 
-    // Десятки и единицы (поддержка -99..+99)
     if (deg >= 10) {
         buf[len++] = '0' + (deg / 10);
     }
     buf[len++] = '0' + (deg % 10);
-    buf[len++] = '°';  // символ градуса
+    buf[len++] = '°';
     buf[len] = '\0';
 
     st7735s_draw_number_string(x, y, buf, color, size);

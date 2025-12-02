@@ -25,17 +25,11 @@ OBJCOPY = avr-objcopy
 SIZE = avr-size
 AVRDUDE = avrdude
 
-# -----------------------------
-# Общие файлы (для обоих MCU)
-# -----------------------------
 COMMON_SOURCES = \
 	lib/UART/uart.c
 
 COMMON_OBJECTS = $(COMMON_SOURCES:.c=.o)
 
-# -----------------------------
-# MCU1: ведущий (с MPU6050, кнопкой, UART TX)
-# -----------------------------
 MCU1_SOURCES = \
 	mcu1.c \
 	lib/MPU6050/MPU6050.c \
@@ -47,9 +41,6 @@ MCU1_SOURCES = \
 MCU1_OBJECTS = $(MCU1_SOURCES:.c=.o)
 MCU1_CFLAGS = $(COMMON_CFLAGS) -DMCU1=1
 
-# -----------------------------
-# MCU2: ведомый (только UART RX + отрисовка)
-# -----------------------------
 MCU2_SOURCES = \
 	mcu2.c \
 	lib/ST7735S/ST7735S.c \
@@ -58,14 +49,10 @@ MCU2_SOURCES = \
 MCU2_OBJECTS = $(MCU2_SOURCES:.c=.o)
 MCU2_CFLAGS = $(COMMON_CFLAGS) -DMCU2=1
 
-# -----------------------------
-# Цели
-# -----------------------------
 .PHONY: all mcu1 mcu2 flash-mcu1 flash-mcu2 clean size
 
 all: mcu1 mcu2
 
-# Сборка MCU1
 mcu1: mcu1.hex
 
 mcu1.elf: $(MCU1_OBJECTS) $(COMMON_OBJECTS)
@@ -75,7 +62,6 @@ mcu1.elf: $(MCU1_OBJECTS) $(COMMON_OBJECTS)
 mcu1.hex: mcu1.elf
 	$(OBJCOPY) -O ihex -R .eeprom $< $@
 
-# Сборка MCU2
 mcu2: mcu2.hex
 
 mcu2.elf: $(MCU2_OBJECTS) $(COMMON_OBJECTS)
@@ -85,8 +71,7 @@ mcu2.elf: $(MCU2_OBJECTS) $(COMMON_OBJECTS)
 mcu2.hex: mcu2.elf
 	$(OBJCOPY) -O ihex -R .eeprom $< $@
 
-# === Правила компиляции ===
-# Для mcu1.c (корневой файл → объект в корне)
+
 mcu1.o: mcu1.c
 	@echo "Compiling mcu1.c"
 	$(CC) $(MCU1_CFLAGS) -c $< -o $@
@@ -95,25 +80,25 @@ mcu2.o: mcu2.c
 	@echo "Compiling mcu2.c"
 	$(CC) $(MCU2_CFLAGS) -c $< -o $@
 
-# Общие библиотеки (UART и т.п.) → используют COMMON_CFLAGS
+# Общие библиотеки
 $(COMMON_OBJECTS): %.o: %.c
 	@$(MKDIR) "$(dir $@)"
 	@echo "Compiling $<"
 	$(CC) $(COMMON_CFLAGS) -c $< -o $@
 
-# Файлы, специфичные для MCU1 (MPU6050, Button...) → MCU1_CFLAGS
+# Файлы, специфичные для MCU1
 $(filter-out mcu1.o,$(MCU1_OBJECTS)): %.o: %.c
 	@$(MKDIR) "$(dir $@)"
 	@echo "Compiling $< (MCU1)"
 	$(CC) $(MCU1_CFLAGS) -c $< -o $@
 
-# Файлы, специфичные для MCU2 (ST7735S, screen...) → MCU2_CFLAGS
+# Файлы, специфичные для MCU2
 $(filter-out mcu2.o,$(MCU2_OBJECTS)): %.o: %.c
 	@$(MKDIR) "$(dir $@)"
 	@echo "Compiling $< (MCU2)"
 	$(CC) $(MCU2_CFLAGS) -c $< -o $@
 
-# === Прошивка ===
+# Прошивка
 flash-mcu1: mcu1.hex
 	@echo "Flashing MCU1 to $(PORT1)..."
 	$(AVRDUDE) -c arduino -p $(MCU) -P $(PORT1) -b $(BAUD) -U flash:w:mcu1.hex:i
@@ -122,14 +107,14 @@ flash-mcu2: mcu2.hex
 	@echo "Flashing MCU2 to $(PORT2)..."
 	$(AVRDUDE) -c arduino -p $(MCU) -P $(PORT2) -b $(BAUD_OLD) -F -U flash:w:mcu2.hex:i
 
-# === Размеры ===
+# Размеры
 size: mcu1.elf mcu2.elf
 	@echo "=== MCU1 size ==="
 	$(SIZE) -C --mcu=$(MCU) mcu1.elf
 	@echo "=== MCU2 size ==="
 	$(SIZE) -C --mcu=$(MCU) mcu2.elf
 
-# === Очистка ТОЛЬКО временных файлов: .o, .elf, .hex ===
+# Очистка временных файлов: .o, .elf, .hex
 clean:
 	@echo "Cleaning..."
 	-$(RM) $(call FIXPATH,$(COMMON_OBJECTS) $(MCU1_OBJECTS) $(MCU2_OBJECTS) mcu1.elf mcu1.hex mcu2.elf mcu2.hex) 2>nul || exit 0

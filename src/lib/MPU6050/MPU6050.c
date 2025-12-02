@@ -6,13 +6,12 @@
 void mpu6050_init(void) {
   i2c_init();
 
-  // Отправляем: START + ADDR(W) + REG + DATA + STOP
   if (i2c_start(MPU6050_ADDR))
     goto error;
   if (i2c_write(MPU6050_REG_PWR_MGMT_1))
     goto error;
   if (i2c_write(0x00))
-    goto error; // Wake up
+    goto error;
   i2c_stop();
   int16_t gx_off, gy_off, gz_off;
   mpu6050_calibrate_gyro(&gx_off, &gy_off, &gz_off);
@@ -20,18 +19,15 @@ void mpu6050_init(void) {
   return;
 
 error:
-  i2c_stop(); // На всякий случай
-              // Можно добавить обработку ошибки (мигание LED и т.п.)
+  i2c_stop();
 }
 
 static void mpu6050_read_burst(uint8_t reg, uint8_t *buf, uint8_t len) {
-  // Запись адреса регистра БЕЗ STOP
   if (i2c_start(MPU6050_ADDR))
     goto error;
   if (i2c_write(reg))
     goto error;
 
-  // Repeated START для чтения
   if (i2c_start(MPU6050_ADDR | 0x01))
     goto error;
 
@@ -44,7 +40,6 @@ static void mpu6050_read_burst(uint8_t reg, uint8_t *buf, uint8_t len) {
 
 error:
   i2c_stop();
-  // При ошибке заполняем нулями (или обрабатываем иначе)
   for (uint8_t i = 0; i < len; i++)
     buf[i] = 0;
 }
@@ -53,12 +48,11 @@ void mpu6050_read_accel(float *ax, float *ay, float *az) {
   uint8_t buf[6];
   mpu6050_read_burst(MPU6050_REG_ACCEL_XOUT_H, buf, 6);
 
-  // Данные в формате Big-Endian, знаковые 16-битные
   int16_t x = (buf[0] << 8) | buf[1];
   int16_t y = (buf[2] << 8) | buf[3];
   int16_t z = (buf[4] << 8) | buf[5];
 
-  // Масштаб: по умолчанию ±2g → 16384 LSB/g
+  // Масштаб по умолчанию - 16384 LSB/g
   const float accel_scale = 16384.0f;
   *ax = (float)x / accel_scale;
   *ay = (float)y / accel_scale;
@@ -100,7 +94,7 @@ void mpu6050_calibrate_gyro(int16_t *gx_offset, int16_t *gy_offset,
     sum_x += (buf[0] << 8) | buf[1];
     sum_y += (buf[2] << 8) | buf[3];
     sum_z += (buf[4] << 8) | buf[5];
-    _delay_ms(2); // небольшая пауза
+    _delay_ms(2);
   }
 
   *gx_offset = sum_x / samples;
